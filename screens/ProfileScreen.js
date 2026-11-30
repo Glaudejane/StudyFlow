@@ -135,7 +135,129 @@ const MENSAGENS_DO_DIA = [
         complemento: "Respeite o seu tempo, mas nunca pare de caminhar."
     }
 ];
+// 🏆 CONQUISTAS: cada uma tem uma meta. O progresso vem dos dados reais da pessoa
+// (xp, sequência de dias, minutos de foco e lista de lições concluídas)
+const contarLicoes = (licoes, trilha) => licoes.filter((id) => id.startsWith(`${trilha}:`)).length;
+const emHoras = (minutos) => `${Math.floor(minutos / 60)}h`;
+const numeroSimples = (n) => String(n);
 
+const CONQUISTAS = [
+    {
+        id: "primeira-licao",
+        nome: "Primeira lição",
+        descricao: "Conclua a sua primeira lição.",
+        meta: 1,
+        cor: "#FFD700",
+        lib: "fa5",
+        icone: "trophy",
+        tamanho: 20,
+        formatar: numeroSimples,
+        calcular: (e) => e.licoes.length,
+    },
+    {
+        id: "ingles",
+        nome: "Inglês em ação",
+        descricao: "Conclua a primeira semana da trilha de Inglês.",
+        meta: 1,
+        cor: "#6C5CE7",
+        lib: "fa5",
+        icone: "graduation-cap",
+        tamanho: 20,
+        formatar: numeroSimples,
+        calcular: (e) => contarLicoes(e.licoes, "Ingles"),
+    },
+    {
+        id: "ia",
+        nome: "Início em IA",
+        descricao: "Conclua a primeira lição da trilha de IA.",
+        meta: 1,
+        cor: "#FF7A00",
+        lib: "fa5",
+        icone: "rocket",
+        tamanho: 18,
+        formatar: numeroSimples,
+        calcular: (e) => contarLicoes(e.licoes, "IA"),
+    },
+    {
+        id: "logica",
+        nome: "Mestre da lógica",
+        descricao: "Conclua 5 lições da trilha de Python.",
+        meta: 5,
+        cor: "#3B82F6",
+        lib: "fa5",
+        icone: "brain",
+        tamanho: 20,
+        formatar: numeroSimples,
+        calcular: (e) => contarLicoes(e.licoes, "Python"),
+    },
+    {
+        id: "apps",
+        nome: "Mão na massa",
+        descricao: "Conclua o primeiro projeto de Apps Práticos.",
+        meta: 1,
+        cor: "#00BA4A",
+        lib: "fa5",
+        icone: "tools",
+        tamanho: 18,
+        formatar: numeroSimples,
+        calcular: (e) => contarLicoes(e.licoes, "BuildApps"),
+    },
+    {
+        id: "foco10",
+        nome: "10h de foco",
+        descricao: "Acumule 10 horas de estudo usando o Timer.",
+        meta: 600,
+        cor: "#A855F7",
+        lib: "mci",
+        icone: "bolt",
+        tamanho: 22,
+        formatar: emHoras,
+        calcular: (e) => e.minutos,
+    },
+    {
+        id: "xp1000",
+        nome: "1000 XP",
+        descricao: "Alcance 1000 pontos de experiência.",
+        meta: 1000,
+        cor: "#EC4899",
+        lib: "fa5",
+        icone: "star",
+        tamanho: 18,
+        formatar: numeroSimples,
+        calcular: (e) => e.xp,
+    },
+    {
+        id: "semana7",
+        nome: "Semana de foco",
+        descricao: "Estude 7 dias seguidos.",
+        meta: 7,
+        cor: "#FF5C5C",
+        lib: "fa5",
+        icone: "fire",
+        tamanho: 18,
+        formatar: numeroSimples,
+        calcular: (e) => e.streak,
+    },
+    {
+        id: "foco30",
+        nome: "30 dias de foco",
+        descricao: "Estude por 30 dias seguidos sem quebrar a sequência.",
+        meta: 30,
+        cor: "#F59E0B",
+        lib: "fa5",
+        icone: "medal",
+        tamanho: 18,
+        formatar: numeroSimples,
+        calcular: (e) => e.streak,
+    },
+];
+
+// Desenha o ícone certo, de acordo com a biblioteca de cada conquista
+function IconeConquista({ lib, nome, tamanho, cor }) {
+    if (lib === "mci") return <MaterialCommunityIcons name={nome} size={tamanho} color={cor} />;
+    if (lib === "feather") return <Feather name={nome} size={tamanho} color={cor} />;
+    return <FontAwesome5 name={nome} size={tamanho} color={cor} />;
+}
 export default function ProfileScreen({ navigation }) {
     const [xp, setXp] = useState(725);
     const [streak, setStreak] = useState(1);
@@ -166,6 +288,17 @@ export default function ProfileScreen({ navigation }) {
 
     const [trilhasConcluidas, setTrilhasConcluidas] = useState(0);
 
+    // 🏆 Números reais usados pelas conquistas, e as que já foram desbloqueadas
+    const [estatisticas, setEstatisticas] = useState({ xp: 0, streak: 0, minutos: 0, licoes: [] });
+    const [conquistasDesbloqueadas, setConquistasDesbloqueadas] = useState([]);
+
+    // Junta cada conquista com o progresso atual dela
+    const conquistas = CONQUISTAS.map((c) => {
+        const desbloqueada = conquistasDesbloqueadas.includes(c.id);
+        const atual = desbloqueada ? c.meta : Math.min(c.calcular(estatisticas), c.meta);
+        return { ...c, desbloqueada, atual };
+    });
+    const totalDesbloqueadas = conquistas.filter((c) => c.desbloqueada).length;
     const loadProfileData = useCallback(async () => {
         try {
             const nomeGuardado = await AsyncStorage.getItem("@studyflow:userName");
@@ -205,6 +338,28 @@ export default function ProfileScreen({ navigation }) {
             const horas = Math.floor(totalMinutos / 60);
             const minutosRestantes = totalMinutos % 60;
             setTempoEstudadoFormatado(`${horas}h ${minutosRestantes}m`);
+
+            // 🏆 Conquistas: usa os mesmos números que acabamos de ler
+            const estat = {
+                xp: savedXp !== null ? parseInt(savedXp, 10) : 0,
+                streak: savedStreak !== null ? parseInt(savedStreak, 10) : 0,
+                minutos: totalMinutos,
+                licoes: licoesConcluidas,
+            };
+            setEstatisticas(estat);
+
+            // Conquista ganha não some mais: guardamos as já desbloqueadas, separadas por conta
+            const { data: dadosSessao } = await supabase.auth.getSession();
+            const idConta = dadosSessao.session?.user?.id ?? "local";
+            const chaveConquistas = `@studyflow:conquistas:${idConta}`;
+            const guardadasStr = await AsyncStorage.getItem(chaveConquistas);
+            const jaGuardadas = guardadasStr ? JSON.parse(guardadasStr) : [];
+            const conquistadasAgora = CONQUISTAS.filter((c) => c.calcular(estat) >= c.meta).map((c) => c.id);
+            const todasConquistadas = [...new Set([...jaGuardadas, ...conquistadasAgora])];
+            if (todasConquistadas.length !== jaGuardadas.length) {
+                await AsyncStorage.setItem(chaveConquistas, JSON.stringify(todasConquistadas));
+            }
+            setConquistasDesbloqueadas(todasConquistadas);
         } catch (error) {
             console.log("Erro ao carregar dados do perfil:", error);
         }
@@ -404,31 +559,31 @@ export default function ProfileScreen({ navigation }) {
                 </View>
 
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.horizontalBadges}>
-                    <View style={[styles.badgeItem, { borderColor: "#FFD700" }]}>
-                        <FontAwesome5 name="trophy" size={20} color="#FFD700" />
-                        <Text style={styles.badgeItemName} allowFontScaling={false}>Primeira{"\n"}semana</Text>
-                        <Text style={[styles.badgeStatusText, { color: "#00BA4A" }]} allowFontScaling={false}>Concluída</Text>
-                    </View>
-                    <View style={[styles.badgeItem, { borderColor: "#A855F7" }]}>
-                        <MaterialCommunityIcons name="bolt" size={22} color="#A855F7" />
-                        <Text style={styles.badgeItemName} allowFontScaling={false}>10h de foco</Text>
-                        <Text style={[styles.badgeStatusText, { color: "#00BA4A" }]} allowFontScaling={false}>Concluída</Text>
-                    </View>
-                    <View style={[styles.badgeItem, { borderColor: "#3B82F6" }]}>
-                        <FontAwesome5 name="brain" size={20} color="#3B82F6" />
-                        <Text style={styles.badgeItemName} allowFontScaling={false}>Mestre da{"\n"}lógica</Text>
-                        <Text style={[styles.badgeStatusText, { color: "#00BA4A" }]} allowFontScaling={false}>Concluída</Text>
-                    </View>
-                    <View style={[styles.badgeItem, { borderColor: "#FF7A00" }]}>
-                        <FontAwesome5 name="rocket" size={18} color="#FF7A00" />
-                        <Text style={styles.badgeItemName} allowFontScaling={false}>Início em IA</Text>
-                        <Text style={[styles.badgeStatusText, { color: "#00BA4A" }]} allowFontScaling={false}>Concluída</Text>
-                    </View>
-                    <View style={[styles.badgeItem, styles.badgeItemLocked]}>
-                        <Feather name="lock" size={18} color="#41415C" />
-                        <Text style={[styles.badgeItemName, { color: "#8E8EA9" }]} allowFontScaling={false}>30 dias de{"\n"}foco</Text>
-                        <Text style={[styles.badgeStatusText, { color: "#8E8EA9" }]} allowFontScaling={false}>0 / 30</Text>
-                    </View>
+                    {conquistas.map((c) => (
+                        <View
+                            key={c.id}
+                            style={[styles.badgeItem, c.desbloqueada ? { borderColor: c.cor } : styles.badgeItemLocked]}
+                        >
+                            <IconeConquista
+                                lib={c.desbloqueada ? c.lib : "feather"}
+                                nome={c.desbloqueada ? c.icone : "lock"}
+                                tamanho={c.desbloqueada ? c.tamanho : 18}
+                                cor={c.desbloqueada ? c.cor : "#41415C"}
+                            />
+                            <Text
+                                style={[styles.badgeItemName, !c.desbloqueada && { color: "#8E8EA9" }]}
+                                allowFontScaling={false}
+                            >
+                                {c.nome}
+                            </Text>
+                            <Text
+                                style={[styles.badgeStatusText, { color: c.desbloqueada ? "#00BA4A" : "#8E8EA9" }]}
+                                allowFontScaling={false}
+                            >
+                                {c.desbloqueada ? "Concluída" : `${c.formatar(c.atual)} / ${c.formatar(c.meta)}`}
+                            </Text>
+                        </View>
+                    ))}
                 </ScrollView>
 
                 <TouchableOpacity style={styles.sairButton} onPress={confirmarSair} activeOpacity={0.8}>
@@ -447,57 +602,39 @@ export default function ProfileScreen({ navigation }) {
                 <View style={styles.modalOverlay}>
                     <View style={styles.modalContent}>
                         <View style={styles.modalHeader}>
-                            <Text style={styles.modalTitle}>🏆 Todas as Conquistas</Text>
+                            <Text style={styles.modalTitle}>
+                                🏆 Conquistas ({totalDesbloqueadas}/{conquistas.length})
+                            </Text>
+
                             <TouchableOpacity onPress={() => setModalConquistasVisivel(false)}>
                                 <Feather name="x" size={24} color="#FFF" />
                             </TouchableOpacity>
                         </View>
 
                         <ScrollView showsVerticalScrollIndicator={false}>
-                            <View style={styles.modalBadgeRow}>
-                                <FontAwesome5 name="trophy" size={22} color="#FFD700" />
-                                <View style={styles.modalBadgeTexts}>
-                                    <Text style={styles.modalBadgeName}>Primeira semana</Text>
-                                    <Text style={styles.modalBadgeDesc}>Complete sua primeira semana estudando no app.</Text>
+                            {conquistas.map((c) => (
+                                <View key={c.id} style={styles.modalBadgeRow}>
+                                    <IconeConquista
+                                        lib={c.desbloqueada ? c.lib : "feather"}
+                                        nome={c.desbloqueada ? c.icone : "lock"}
+                                        tamanho={c.desbloqueada ? c.tamanho + 2 : 20}
+                                        cor={c.desbloqueada ? c.cor : "#8E8EA9"}
+                                    />
+                                    <View style={styles.modalBadgeTexts}>
+                                        <Text style={[styles.modalBadgeName, !c.desbloqueada && { color: "#8E8EA9" }]}>
+                                            {c.nome}
+                                        </Text>
+                                        <Text style={styles.modalBadgeDesc}>{c.descricao}</Text>
+                                    </View>
+                                    {c.desbloqueada ? (
+                                        <Text style={styles.modalBadgeStatusOk}>✓</Text>
+                                    ) : (
+                                        <Text style={styles.modalBadgeStatusLocked}>
+                                            {c.formatar(c.atual)}/{c.formatar(c.meta)}
+                                        </Text>
+                                    )}
                                 </View>
-                                <Text style={styles.modalBadgeStatusOk}>✓</Text>
-                            </View>
-
-                            <View style={styles.modalBadgeRow}>
-                                <MaterialCommunityIcons name="bolt" size={24} color="#A855F7" />
-                                <View style={styles.modalBadgeTexts}>
-                                    <Text style={styles.modalBadgeName}>10h de foco</Text>
-                                    <Text style={styles.modalBadgeDesc}>Acumule 10 horas de estudo usando o Timer.</Text>
-                                </View>
-                                <Text style={styles.modalBadgeStatusOk}>✓</Text>
-                            </View>
-
-                            <View style={styles.modalBadgeRow}>
-                                <FontAwesome5 name="brain" size={22} color="#3B82F6" />
-                                <View style={styles.modalBadgeTexts}>
-                                    <Text style={styles.modalBadgeName}>Mestre da lógica</Text>
-                                    <Text style={styles.modalBadgeDesc}>Acerte 5 quizzes seguidos sem errar.</Text>
-                                </View>
-                                <Text style={styles.modalBadgeStatusOk}>✓</Text>
-                            </View>
-
-                            <View style={styles.modalBadgeRow}>
-                                <FontAwesome5 name="rocket" size={20} color="#FF7A00" />
-                                <View style={styles.modalBadgeTexts}>
-                                    <Text style={styles.modalBadgeName}>Início em IA</Text>
-                                    <Text style={styles.modalBadgeDesc}>Complete a primeira lição da trilha de IA.</Text>
-                                </View>
-                                <Text style={styles.modalBadgeStatusOk}>✓</Text>
-                            </View>
-
-                            <View style={styles.modalBadgeRow}>
-                                <Feather name="lock" size={20} color="#8E8EA9" />
-                                <View style={styles.modalBadgeTexts}>
-                                    <Text style={[styles.modalBadgeName, { color: "#8E8EA9" }]}>30 dias de foco</Text>
-                                    <Text style={styles.modalBadgeDesc}>Estude por 30 dias seguidos sem quebrar a sequência.</Text>
-                                </View>
-                                <Text style={styles.modalBadgeStatusLocked}>0/30</Text>
-                            </View>
+                            ))}
                         </ScrollView>
                     </View>
                 </View>
