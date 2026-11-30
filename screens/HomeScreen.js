@@ -56,7 +56,7 @@ export default function HomeScreen({ navigation }) {
             nome: nome,
             numero: dataDoDia.getDate(), // O número correto do dia do mês
             hoje: index === diaAtualSemana, // Define true apenas para o dia atual real
-            estudou: index < diaAtualSemana, // Exemplo: marca que estudou nos dias que já passaram
+            estudou: diferenca < 0 && -diferenca < streak, // dias anteriores que fazem parte da sequência atual
         };
     });
 
