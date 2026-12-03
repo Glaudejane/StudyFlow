@@ -15,6 +15,7 @@ import {
 } from "react-native";
 import { MaterialCommunityIcons, Feather } from "@expo/vector-icons";
 import { supabase } from "../services/supabase";
+import { useAuth } from "../context/AuthContext";
 
 // Traduz os erros do Supabase para mensagens amigáveis em português
 function traduzirErro(error) {
@@ -46,6 +47,8 @@ function traduzirErro(error) {
 }
 
 export default function LoginScreen() {
+    const { iniciarRecuperacao, finalizarRecuperacao } = useAuth();
+
     const [modo, setModo] = useState("entrar"); // "entrar" ou "criar"
     const [email, setEmail] = useState("");
     const [senha, setSenha] = useState("");
@@ -58,6 +61,9 @@ export default function LoginScreen() {
     const [modalEsqueciVisivel, setModalEsqueciVisivel] = useState(false);
     const [emailRecuperacao, setEmailRecuperacao] = useState("");
     const [carregandoRecuperacao, setCarregandoRecuperacao] = useState(false);
+    const [etapaRecuperacao, setEtapaRecuperacao] = useState("email");
+    const [codigoRecuperacao, setCodigoRecuperacao] = useState("");
+    const [novaSenha, setNovaSenha] = useState("");
 
     const criandoConta = modo === "criar";
 
@@ -67,7 +73,7 @@ export default function LoginScreen() {
         setAviso("");
     };
 
-    // 🔑 Função para enviar e-mail de recuperação de senha via Supabase
+    // 🔑 Envia o e-mail com o código de recuperação
     const handleEnviarRecuperacao = async () => {
         const emailLimpo = emailRecuperacao.trim().toLowerCase();
 
@@ -85,13 +91,68 @@ export default function LoginScreen() {
             } else {
                 Alert.alert(
                     "E-mail Enviado! 📩",
-                    "Verifique sua caixa de entrada (e a pasta de spam) para redefinir sua senha."
+                    "Digite aqui o código que chegou no seu e-mail (olhe também o spam)."
                 );
-                setEmailRecuperacao("");
-                setModalEsqueciVisivel(false);
+                setEtapaRecuperacao("codigo");
             }
         } catch (err) {
             Alert.alert("Erro", "Ocorreu um erro ao enviar o e-mail de recuperação.");
+        } finally {
+            setCarregandoRecuperacao(false);
+        }
+    };
+
+    const fecharModalRecuperacao = () => {
+        setModalEsqueciVisivel(false);
+        setEtapaRecuperacao("email");
+        setCodigoRecuperacao("");
+        setNovaSenha("");
+    };
+
+    // 🔑 Confere o código e salva a nova senha
+    const handleConfirmarCodigo = async () => {
+        const emailLimpo = emailRecuperacao.trim().toLowerCase();
+        const codigoLimpo = codigoRecuperacao.trim();
+
+        if (!codigoLimpo) {
+            Alert.alert("Aviso", "Digite o código que chegou no seu e-mail.");
+            return;
+        }
+        if (novaSenha.length < 6) {
+            Alert.alert("Aviso", "A nova senha precisa ter pelo menos 6 caracteres.");
+            return;
+        }
+
+        iniciarRecuperacao();
+        try {
+            setCarregandoRecuperacao(true);
+
+            const { error: erroCodigo } = await supabase.auth.verifyOtp({
+                email: emailLimpo,
+                token: codigoLimpo,
+                type: "recovery",
+            });
+            if (erroCodigo) {
+                await finalizarRecuperacao();
+                Alert.alert("Erro", "Código inválido ou expirado. Peça um novo código.");
+                return;
+            }
+
+            const { error: erroSenha } = await supabase.auth.updateUser({
+                password: novaSenha,
+            });
+            if (erroSenha) {
+                await finalizarRecuperacao();
+                Alert.alert("Erro", traduzirErro(erroSenha));
+                return;
+            }
+
+            await finalizarRecuperacao();
+            fecharModalRecuperacao();
+            Alert.alert("Pronto! ✅", "Sua senha foi alterada. Entre com a nova senha.");
+        } catch (err) {
+            await finalizarRecuperacao();
+            Alert.alert("Erro", "Ocorreu um erro ao redefinir a senha.");
         } finally {
             setCarregandoRecuperacao(false);
         }
@@ -230,43 +291,86 @@ export default function LoginScreen() {
                 visible={modalEsqueciVisivel}
                 animationType="slide"
                 transparent={true}
-                onRequestClose={() => setModalEsqueciVisivel(false)}
+                onRequestClose={fecharModalRecuperacao}
             >
                 <View style={styles.modalOverlay}>
                     <View style={styles.modalContent}>
                         <View style={styles.modalHeader}>
                             <Text style={styles.modalTitle}>🔑 Recuperar Senha</Text>
-                            <TouchableOpacity onPress={() => setModalEsqueciVisivel(false)}>
+                            <TouchableOpacity onPress={fecharModalRecuperacao}>
                                 <Feather name="x" size={24} color="#FFF" />
                             </TouchableOpacity>
                         </View>
 
-                        <Text style={styles.modalDescricao}>
-                            Digite o e-mail cadastrado na sua conta do StudyFlow. Enviaremos um link para você redefinir sua senha.
-                        </Text>
+                        {etapaRecuperacao === "email" ? (
+                            <>
+                                <Text style={styles.modalDescricao}>
+                                    Digite o e-mail cadastrado na sua conta do StudyFlow. Enviaremos um código para você redefinir sua senha.
+                                </Text>
 
-                        <TextInput
-                            style={styles.inputModal}
-                            placeholder="Digite seu e-mail"
-                            placeholderTextColor="#8E8EA9"
-                            value={emailRecuperacao}
-                            onChangeText={setEmailRecuperacao}
-                            autoCapitalize="none"
-                            autoCorrect={false}
-                            keyboardType="email-address"
-                        />
+                                <TextInput
+                                    style={styles.inputModal}
+                                    placeholder="Digite seu e-mail"
+                                    placeholderTextColor="#8E8EA9"
+                                    value={emailRecuperacao}
+                                    onChangeText={setEmailRecuperacao}
+                                    autoCapitalize="none"
+                                    autoCorrect={false}
+                                    keyboardType="email-address"
+                                />
 
-                        <TouchableOpacity
-                            style={[styles.botaoModal, carregandoRecuperacao && styles.botaoDesabilitado]}
-                            onPress={handleEnviarRecuperacao}
-                            disabled={carregandoRecuperacao}
-                        >
-                            {carregandoRecuperacao ? (
-                                <ActivityIndicator color="#FFF" />
-                            ) : (
-                                <Text style={styles.botaoTextoModal}>Enviar E-mail</Text>
-                            )}
-                        </TouchableOpacity>
+                                <TouchableOpacity
+                                    style={[styles.botaoModal, carregandoRecuperacao && styles.botaoDesabilitado]}
+                                    onPress={handleEnviarRecuperacao}
+                                    disabled={carregandoRecuperacao}
+                                >
+                                    {carregandoRecuperacao ? (
+                                        <ActivityIndicator color="#FFF" />
+                                    ) : (
+                                        <Text style={styles.botaoTextoModal}>Enviar E-mail</Text>
+                                    )}
+                                </TouchableOpacity>
+                            </>
+                        ) : (
+                            <>
+                                <Text style={styles.modalDescricao}>
+                                    Digite o código que enviamos para o seu e-mail e escolha a nova senha.
+                                </Text>
+
+                                <TextInput
+                                    style={styles.inputModal}
+                                    placeholder="Código do e-mail"
+                                    placeholderTextColor="#8E8EA9"
+                                    value={codigoRecuperacao}
+                                    onChangeText={setCodigoRecuperacao}
+                                    keyboardType="number-pad"
+                                    maxLength={8}
+                                />
+
+                                <TextInput
+                                    style={styles.inputModal}
+                                    placeholder="Nova senha"
+                                    placeholderTextColor="#8E8EA9"
+                                    value={novaSenha}
+                                    onChangeText={setNovaSenha}
+                                    secureTextEntry
+                                    autoCapitalize="none"
+                                    autoCorrect={false}
+                                />
+
+                                <TouchableOpacity
+                                    style={[styles.botaoModal, carregandoRecuperacao && styles.botaoDesabilitado]}
+                                    onPress={handleConfirmarCodigo}
+                                    disabled={carregandoRecuperacao}
+                                >
+                                    {carregandoRecuperacao ? (
+                                        <ActivityIndicator color="#FFF" />
+                                    ) : (
+                                        <Text style={styles.botaoTextoModal}>Confirmar</Text>
+                                    )}
+                                </TouchableOpacity>
+                            </>
+                        )}
                     </View>
                 </View>
             </Modal>
