@@ -545,8 +545,8 @@ export default function ProfileScreen({ navigation }) {
                     </View>
                     <View style={styles.quadBox}>
                         <Feather name="award" size={18} color="#FFD700" style={styles.quadIcon} />
-                        <Text style={styles.quadValue}>Top 18%</Text>
-                        <Text style={styles.quadLabel}>Ranking pessoal</Text>
+                        <Text style={styles.quadValue}>{conquistas.filter((c) => c.desbloqueada).length}/{conquistas.length}</Text>
+                        <Text style={styles.quadLabel}>Conquistas</Text>
                     </View>
                 </View>
 
