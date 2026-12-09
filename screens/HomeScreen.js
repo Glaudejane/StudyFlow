@@ -81,7 +81,7 @@ export default function HomeScreen({ navigation }) {
 
                 await AsyncStorage.setItem(STREAK_KEY, novoStreak.toString());
                 await AsyncStorage.setItem(LAST_ACTIVE_KEY, hojeStr);
-                enviarSequencia(novoStreak, hojeStr); // 👈 ÚNICA LINHA NOVA
+                enviarSequencia(novoStreak, hojeStr); 
             }
 
             setStreak(novoStreak || 1);

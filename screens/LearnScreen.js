@@ -73,7 +73,7 @@ export default function LearnScreen({ route, navigation }) {
               let currentXP = currentXPValue ? parseInt(currentXPValue, 10) : 0;
               const newXP = currentXP + 50;
               await AsyncStorage.setItem("@studyflow:xp", newXP.toString());
-              enviarXp(newXP); // 👈 ÚNICA LINHA NOVA
+              enviarXp(newXP); 
 
 
               // 🏁 Marca ESSA lição específica como concluída (ex: "Python:py1")
