@@ -1,7 +1,7 @@
 // screens/AIWeeksScreen.js
 import React from "react";
-import { View, Text, StyleSheet, SafeAreaView, ScrollView, TouchableOpacity, FlatList } from "react-native";
-import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, FlatList } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context"; import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 
 // 🗺️ ESTRUTURAÇÃO PEDAGÓGICA DOS MÓDULOS DE IA
     export const modulosIA = [

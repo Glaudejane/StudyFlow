@@ -1,7 +1,7 @@
 // screens/WeeksScreen.js
 import React from "react";
-import { View, Text, StyleSheet, SafeAreaView, TouchableOpacity, FlatList } from "react-native";
-import { Feather, FontAwesome5 } from "@expo/vector-icons";
+import { View, Text, StyleSheet, TouchableOpacity, FlatList } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context"; import { Feather, FontAwesome5 } from "@expo/vector-icons";
 
     // 📚 ESTRUTURAÇÃO DAS SEMANAS DE INGLÊS (Todos com status 'liberado')
     export const semanasIngles = [
