@@ -1,7 +1,7 @@
 import { enviarMinutos } from "../services/sincronizacao";
 import React, { useState, useEffect } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, SafeAreaView, Modal } from "react-native";
-import { useAudioPlayer } from "expo-audio";
+import { View, Text, TouchableOpacity, StyleSheet, Modal } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context"; import { useAudioPlayer } from "expo-audio";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useAviso } from "../context/AvisoContext";
 
