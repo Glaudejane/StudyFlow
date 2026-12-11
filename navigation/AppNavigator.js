@@ -40,9 +40,6 @@ function TabNavigator() {
                 tabBarStyle: {
                     backgroundColor: "#15162E",
                     borderTopWidth: 0,
-                    height: 65,
-                    paddingBottom: 8,
-                    paddingTop: 8,
                 },
             }}
         >
