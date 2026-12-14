@@ -10,36 +10,40 @@
       "supportsTablet": true
     },
     "android": {
-      "adaptiveIcon": {
-          "backgroundColor": "#090A1A",
-          "foregroundImage": "./assets/android-icon-foreground.png",
-          "backgroundImage": "./assets/android-icon-background.png",
-          "monochromeImage": "./assets/android-icon-monochrome.png"
-      },
-      "permissions": [
-        "android.permission.RECORD_AUDIO",
-        "android.permission.MODIFY_AUDIO_SETTINGS",
-        "android.permission.FOREGROUND_SERVICE",
-        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
-      ],
-      "package": "com.jane75.StudyFlow"
+        "adaptiveIcon": {
+            "backgroundColor": "#090A1A",
+            "foregroundImage": "./assets/android-icon-foreground.png",
+            "backgroundImage": "./assets/android-icon-background.png",
+            "monochromeImage": "./assets/android-icon-monochrome.png"
+        },
+        "permissions": [
+            "android.permission.MODIFY_AUDIO_SETTINGS",
+            "android.permission.FOREGROUND_SERVICE",
+            "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+        ],
+        "package": "com.jane75.StudyFlow"
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-audio",
-      "expo-status-bar",
-      [
-        "expo-splash-screen",
-        {
-          "image": "./assets/splash-icon.png",
-          "resizeMode": "contain",
-          "backgroundColor": "#090A1A"
-        }
-      ],
-      "expo-font",
-      "expo-asset"
+        [
+            "expo-audio",
+            {
+                "recordAudioAndroid": false
+            }
+        ],
+        "expo-status-bar",
+        [
+            "expo-splash-screen",
+            {
+                "image": "./assets/splash-icon.png",
+                "resizeMode": "contain",
+                "backgroundColor": "#090A1A"
+            }
+        ],
+        "expo-font",
+        "expo-asset"
     ],
     "extra": {
       "eas": {
