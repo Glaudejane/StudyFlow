@@ -5,7 +5,7 @@ export const lessonsAiData = {
         title: "Fundamentos sem Mistério",
         subtitle: "Módulo 1 • Inteligência Artificial",
         content:
-            "Bem-vinda à sua jornada de IA, Glaudejane!\n\nPara quem está iniciando na área de tecnologia, entender Inteligência Artificial não é sobre decorar fórmulas matemáticas complexas, mas sim aprender a usar os Grandes Modelos de Linguagem (LLMs) como uma ferramenta para acelerar seu aprendizado.\n\nUm LLM funciona prevendo a próxima palavra mais provável com base no contexto que você fornece. Quando você entende como a IA 'pensa', você consegue criar perguntas muito melhores e extrair explicações detalhadas de códigos em JavaScript, HTML ou Python de forma extremamente eficiente.",
+            "Bem-vinda(o) à sua jornada de IA!\n\nPara quem está iniciando na área de tecnologia, entender Inteligência Artificial não é sobre decorar fórmulas matemáticas complexas, mas sim aprender a usar os Grandes Modelos de Linguagem (LLMs) como uma ferramenta para acelerar seu aprendizado.\n\nUm LLM funciona prevendo a próxima palavra mais provável com base no contexto que você fornece. Quando você entende como a IA 'pensa', você consegue criar perguntas muito melhores e extrair explicações detalhadas de códigos em JavaScript, HTML ou Python de forma extremamente eficiente.",
         iaInsight:
             "🤖 Dica de IA: Use a IA como um tutor paciente. Se você não entender um conceito de código, peça para ela: 'Explique-me como se eu tivesse 10 anos de idade'.",
         quiz: {

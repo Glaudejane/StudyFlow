@@ -5,7 +5,7 @@ export const lessonsPythonData = {
         title: "Primeiros Passos com Python",
         subtitle: "Módulo 1 • Dominando Python",
         content:
-            "Bem-vinda ao mundo do Python!\n\nPython é uma das linguagens mais queridas do mundo por um motivo simples: sua sintaxe é limpa e muito parecida com a escrita em inglês. No desenvolvimento de software, nós usamos variáveis para armazenar informações na memória do computador, como se fossem caixas etiquetadas.\n\nPor exemplo, quando escrevemos 'nome = \"Glaudejane\"', criamos uma caixa chamada 'nome' que guarda um texto (String). Se escrevemos 'idade = 50', guardamos um número inteiro (Integer). Entender esses tipos de dados é a base para construir qualquer lógica ou aplicativo de sucesso!",
+            "Bem-vinda ao mundo do Python!\n\nPython é uma das linguagens mais queridas do mundo por um motivo simples: sua sintaxe é limpa e muito parecida com a escrita em inglês. No desenvolvimento de software, nós usamos variáveis para armazenar informações na memória do computador, como se fossem caixas etiquetadas.\n\nPor exemplo, quando escrevemos 'nome = \"Nome\"', criamos uma caixa chamada 'nome' que guarda um texto (String). Se escrevemos 'idade = 50', guardamos um número inteiro (Integer). Entender esses tipos de dados é a base para construir qualquer lógica ou aplicativo de sucesso!",
         iaInsight:
             "🤖 Insight de IA: Em Python, você não precisa dizer se a variável é texto ou número. Ele descobre sozinho! Isso se chama Tipagem Dinâmica.",
         quiz: {
