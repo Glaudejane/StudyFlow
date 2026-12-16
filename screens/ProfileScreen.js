@@ -417,7 +417,44 @@ export default function ProfileScreen({ navigation }) {
             console.log("Erro ao sair:", error);
         }
     };
+    const [apagando, setApagando] = useState(false);
 
+    const apagarConta = async () => {
+        setApagando(true);
+        try {
+            const { data } = await supabase.auth.getSession();
+            const idConta = data.session?.user?.id;
+
+            const { error } = await supabase.functions.invoke("apagar-conta", { method: "POST" });
+            if (error) throw error;
+
+            await AsyncStorage.multiRemove([
+                "@studyflow:userName",
+                "@studyflow:userAvatar",
+                "@studyflow:xp",
+                "@studyflow:completedLessons",
+                "@studyflow:streak",
+                "@studyflow:lastActive",
+                "@studyflow:tempoEstudadoMinutos",
+                "@studyflow:donoDoProgresso",
+                "@studyflow:backupAntesDaMigracao",
+                `@studyflow:conquistas:${idConta}`,
+            ]);
+            await supabase.auth.signOut({ scope: "local" });
+        } catch (error) {
+            console.log("Erro ao apagar conta:", error);
+            Alert.alert("Erro", "Não foi possível apagar a conta. Verifique a internet e tente de novo.");
+        } finally {
+            setApagando(false);
+        }
+    };
+
+    const confirmarApagarConta = () => {
+        Alert.alert("Apagar conta", "Sua conta e seu progresso salvo na nuvem serão apagados para sempre. Não dá para desfazer.", [
+            { text: "Cancelar", style: "cancel" },
+            { text: "Apagar", style: "destructive", onPress: apagarConta },
+        ]);
+    };
     const confirmarSair = () => {
         Alert.alert("Sair da conta", "Tem certeza de que deseja sair?", [
             { text: "Cancelar", style: "cancel" },
@@ -589,6 +626,9 @@ export default function ProfileScreen({ navigation }) {
                 <TouchableOpacity style={styles.sairButton} onPress={confirmarSair} activeOpacity={0.8}>
                     <Feather name="log-out" size={16} color="#FF5C5C" />
                     <Text style={styles.sairText}>Sair da conta</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.apagarButton} onPress={confirmarApagarConta} disabled={apagando}>
+                    <Text style={styles.apagarText}>{apagando ? "Apagando..." : "Apagar minha conta"}</Text>
                 </TouchableOpacity>
             </ScrollView>
 
@@ -901,6 +941,8 @@ const styles = StyleSheet.create({
         marginTop: 10,
     },
     sairText: { color: "#FF5C5C", fontSize: 14, fontWeight: "600" },
+    apagarButton: { alignItems: "center", paddingVertical: 16 },
+    apagarText: { color: "#FF5C5C", fontSize: 13, textDecorationLine: "underline" },
 
     modalOverlay: {
         flex: 1,
