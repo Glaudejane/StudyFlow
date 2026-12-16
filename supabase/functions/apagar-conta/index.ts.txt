@@ -1,0 +1,23 @@
+import { withSupabase } from "npm:@supabase/server@1";
+
+export default {
+    fetch: withSupabase({ auth: "user" }, async (req, ctx) => {
+        if (req.method !== "POST") {
+            return Response.json({ erro: "Metodo nao permitido" }, { status: 405 });
+        }
+
+        // O id vem do login, nunca de algo enviado pelo app
+        const usuarioId = ctx.userClaims?.id;
+        if (!usuarioId) {
+            return Response.json({ erro: "Nao autorizado" }, { status: 401 });
+        }
+
+        const { error } = await ctx.supabaseAdmin.auth.admin.deleteUser(usuarioId);
+        if (error) {
+            console.error(error.message);
+            return Response.json({ erro: "Nao foi possivel apagar a conta" }, { status: 500 });
+        }
+
+        return Response.json({ ok: true });
+    }),
+};
